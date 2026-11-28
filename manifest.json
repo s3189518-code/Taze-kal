@@ -1,0 +1,10 @@
+{
+  "name": "Taze Kal - Gıda İsrafı Önleme",
+  "short_name": "Taze Kal",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#2E8B57",
+  "theme_color": "#2E8B57",
+  "lang": "tr",
+  "icons": []
+}

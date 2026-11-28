@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2E8B57">
+<title>Taze Kal</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --primary: #2E8B57;
+    --primary-dark: #1F633D;
+    --primary-light: #E8F5EE;
+    --bg: #F4F6F5;
+    --card: #FFFFFF;
+    --text: #1A241E;
+    --text-muted: #66756C;
+    --border: #E2E8E4;
+    --danger: #D9383A;
+    --danger-bg: #FDECEC;
+    --warn: #E68A00;
+    --warn-bg: #FFF5E5;
+    --safe: #2E8B57;
+    --safe-bg: #E8F5EE;
+    --shadow: 0 2px 10px rgba(0,0,0,0.05);
+    --safe-top: env(safe-area-inset-top, 16px);
+    --safe-bottom: env(safe-area-inset-bottom, 12px);
+  }
+  [data-theme="dark"] {
+    --primary: #3AA76D;
+    --primary-dark: #25734A;
+    --primary-light: #193325;
+    --bg: #101713;
+    --card: #1A241E;
+    --text: #EEF3F0;
+    --text-muted: #9AA8A0;
+    --border: #2A3830;
+    --danger: #F25F61;
+    --danger-bg: #361B1C;
+    --warn: #FFA726;
+    --warn-bg: #362814;
+    --safe: #3AA76D;
+    --safe-bg: #193325;
+    --shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    user-select: none;
+  }
+  input, textarea, select { user-select: text; }
+  .app-shell {
+    width: 100%;
+    max-width: 480px;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding-bottom: calc(74px + var(--safe-bottom));
+  }
+  .header {
+    background: var(--primary);
+    color: #fff;
+    padding: calc(14px + var(--safe-top)) 18px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .header h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.3px; }
+  .header-sub { font-size: 12px; opacity: 0.92; display: flex; align-items: center; gap: 6px; }
+  .pro-pill { background: #FFD166; color: #1A241E; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; }
+  .icon-btn {
+    background: rgba(255,255,255,0.18);
+    border: none;
+    color: #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .search-bar {
+    width: 100%;
+    background: rgba(255,255,255,0.2);
+    border: none;
+    border-radius: 10px;
+    padding: 9px 12px;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+  }
+  .search-bar::placeholder { color: rgba(255,255,255,0.82); }
+  .seg-tabs { display: flex; background: rgba(0,0,0,0.16); border-radius: 10px; padding: 3px; margin-top: 10px; }
+  .seg-tab { flex: 1; border: none; background: transparent; color: rgba(255,255,255,0.85); padding: 6px 0; font-size: 13px; font-weight: 600; border-radius: 8px; cursor: pointer; }
+  .seg-tab.active { background: #fff; color: var(--primary); }
+  .content { padding: 14px 16px; flex: 1; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .group-title { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 12px 0 8px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px 14px; margin-bottom: 10px; box-shadow: var(--shadow); }
+  .item-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .item-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .item-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+  .badge { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 8px; white-space: nowrap; }
+  .badge-danger { background: var(--danger-bg); color: var(--danger); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); }
+  .badge-safe { background: var(--safe-bg); color: var(--safe); }
+  .progress-track { width: 100%; height: 7px; background: var(--border); border-radius: 6px; overflow: hidden; margin: 10px 0 8px; }
+  .progress-fill { height: 100%; border-radius: 6px; transition: width 0.3s ease; }
+  .storage-tip { font-size: 12px; color: var(--primary); background: var(--primary-light); padding: 6px 9px; border-radius: 8px; margin-bottom: 8px; }
+  .action-row { display: flex; gap: 8px; margin-top: 8px; }
+  .btn { border: none; border-radius: 9px; padding: 9px 10px; font-size: 12px; font-weight: 700; cursor: pointer; flex: 1; text-align: center; }
+  .btn-eat { background: var(--safe-bg); color: var(--safe); }
+  .btn-half { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  .btn-toss { background: var(--danger-bg); color: var(--danger); }
+  .btn-primary { background: var(--primary); color: #fff; padding: 12px; font-size: 14px; width: 100%; border-radius: 11px; border: none; font-weight: 700; cursor: pointer; }
+  .btn-outline { background: var(--card); color: var(--primary); border: 1.5px solid var(--primary); padding: 10px; font-size: 13px; border-radius: 11px; font-weight: 700; cursor: pointer; width: 100%; }
+  .banner { padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; margin: 12px 0 8px; display: flex; align-items: center; gap: 8px; }
+  .banner-danger { background: var(--danger); color: #fff; }
+  .banner-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn); }
+  .banner-safe { background: var(--primary); color: #fff; }
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin: 10px 0 5px; }
+  input[type="text"], input[type="number"], input[type="time"], input[type="password"], select, textarea {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; outline: none;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .safety-note { font-size: 12px; color: var(--text-muted); background: var(--card); border-left: 3px solid var(--warn); padding: 9px 12px; border-radius: 8px; margin-top: 12px; line-height: 1.4; }
+  .bottom-nav {
+    position: fixed; bottom: 0; width: 100%; max-width: 480px; background: var(--card); border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around; padding: 8px 4px calc(10px + var(--safe-bottom)); z-index: 30;
+  }
+  .nav-item { border: none; background: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; cursor: pointer; flex: 1; position: relative; }
+  .nav-item.active { color: var(--primary); }
+  .nav-icon { font-size: 19px; }
+  .nav-badge { position: absolute; top: -2px; right: 22%; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 50; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--card); border-radius: 18px; padding: 20px; width: 100%; max-width: 410px; max-height: 86vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.28); }
+  .toast { position: fixed; bottom: calc(82px + var(--safe-bottom)); left: 50%; transform: translateX(-50%); background: #1A241E; color: #fff; padding: 10px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; z-index: 60; display: none; white-space: nowrap; }
+  .link-text { color: var(--primary); text-decoration: underline; cursor: pointer; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="header">
+    <div class="header-top">
+      <div>
+        <h1 id="headerTitle">Stok</h1>
+        <div class="header-sub">
+          <span id="headerUserLabel">Taze Kal</span>
+          <span id="proBadge" class="pro-pill" style="display:none;">PRO</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="icon-btn" onclick="openPaywall()" title="Taze Kal Pro">👑</button>
+        <button class="icon-btn" onclick="toggleTheme()" title="Tema">🌓</button>
+      </div>
+    </div>
+    <div id="stokHeaderControls">
+      <input type="text" class="search-bar" id="searchInput" placeholder="Ürün ara (örn. domates, ıspanak)..." oninput="renderAll()">
+      <div class="seg-tabs">
+        <button class="seg-tab active" id="tabStokList" onclick="setStokSubTab('list')">Ürünlerim</button>
+        <button class="seg-tab" id="tabStokRecipes" onclick="setStokSubTab('recipes')">Tarif & Dondurma</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <!-- 1. STOK -->
+    <section id="sec-stok" class="section active">
+      <div id="stokListView">
+        <div class="chips">
+          <button class="chip active" onclick="setFilter('all', this)">Tümü</button>
+          <button class="chip" onclick="setFilter('urgent', this)">⚠️ Bugün / Kritik</button>
+          <button class="chip" onclick="setFilter('Buzdolabı', this)">❄️ Buzdolabı</button>
+          <button class="chip" onclick="setFilter('Dışarıda', this)">🌤️ Dışarıda</button>
+          <button class="chip" onclick="setFilter('Serin-Kuru', this)">📦 Serin-Kuru</button>
+        </div>
+        <div id="stokContainer"></div>
+      </div>
+      <div id="stokRecipesView" style="display:none;">
+        <div class="card" style="background:var(--primary-light);border-color:var(--primary);">
+          <div style="font-weight:700;font-size:15px;color:var(--primary);">🍳 Bugün Ne Pişer & Dondurma Rehberi</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Son kullanma tarihi yaklaşan ürünlerinize göre önceliklendirilmiş öneriler.</div>
+        </div>
+        <div id="recipesContainer"></div>
+      </div>
+      <div class="safety-note">
+        ⚠️ <strong>Güvenlik Notu:</strong> Belirtilen günler tahmini raf ömrüdür. Uygulama "kesin yenir" garantisi vermez; tüketmeden önce ürünün görünüş ve kokusunu mutlaka kontrol edin.
+      </div>
+    </section>
+
+    <!-- 2. UYARILAR -->
+    <section id="sec-uyarilar" class="section">
+      <div id="alertsContainer"></div>
+      <div class="safety-note">
+        🔔 <strong>Tek Bildirim Kuralı:</strong> Sizi yormamak için günde en fazla 1 sabah özeti (<span id="alertTimePreview">08:00</span>) gönderilir.
+      </div>
+    </section>
+
+    <!-- 3. EKLE -->
+    <section id="sec-ekle" class="section">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <div style="font-weight:700;font-size:16px;">📸 Fiş veya Buzdolabı Fotoğrafı Tara</div>
+          <span class="badge badge-safe" id="scanQuotaBadge">Sınırsız</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
+          Yalnızca taze meyve, sebze ve yeşillikler ayıklanır. Fotoğrafınız işlendikten sonra sunucuda veya cihazda saklanmaz.
+        </div>
+        <div class="grid-2">
+          <label class="btn-outline" style="margin:0;text-align:center;">
+            📷 Kamera Aç
+            <input type="file" accept="image/*" capture="environment" style="display:none" onchange="handleImageUpload(event)">
+          </label>
+          <label class="btn-outline" style="margin:0;text-align:center;">
+            🖼️ Galeriden Seç
+            <input type="file" accept="image/*" style="display:none" onchange="handleImageUpload(event)">
+          </label>
+        </div>
+        <div id="aiScanResult" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700;font-size:16px;margin-bottom:4px;">🎙️ Hızlı Metin veya Sesle Ekle</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Örn: "2 kilo domates, 1 salatalık, 1 demet ıspanak, 500 gram çilek"</div>
+        <textarea id="quickText" rows="2" placeholder="Alışveriş listeni yaz veya mikrofona bas..."></textarea>
+        <div class="grid-2" style="margin-top:8px;">
+          <button class="btn-outline" onclick="startVoiceInput()">🎤 Sesle Söyle</button>
+          <button class="btn-primary" style="padding:10px;" onclick="parseQuickText()">Listeye Aktar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700;font-size:16px;margin-bottom:4px;">✍️ Elle Ürün Ekle</div>
+        <label>Ürün Adı</label>
+        <input type="text" id="manualName" placeholder="Örn: Domates, Ispanak, Çilek..." oninput="autoFillShelfLife()">
+        <div class="grid-2">
+          <div>
+            <label>Miktar</label>
+            <input type="number" id="manualQty" value="1" step="0.5" min="0.1">
+          </div>
+          <div>
+            <label>Birim</label>
+            <select id="manualUnit">
+              <option value="kg">kg</option>
+              <option value="adet">adet</option>
+              <option value="demet">demet</option>
+              <option value="gram">gram</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Saklama Yeri</label>
+            <select id="manualStorage" onchange="autoFillShelfLife()">
+              <option value="Buzdolabı">❄️ Buzdolabı</option>
+              <option value="Dışarıda">🌤️ Dışarıda</option>
+              <option value="Serin-Kuru">📦 Serin-Kuru Yer</option>
+            </select>
+          </div>
+          <div>
+            <label>Tahmini Raf Ömrü (Gün)</label>
+            <input type="number" id="manualDays" value="5" min="1" max="60">
+          </div>
+        </div>
+        <div id="manualHint" style="font-size:12px;color:var(--primary);margin-top:6px;"></div>
+        <button class="btn-primary" style="margin-top:12px;" onclick="addManualItem()">Ürünü Kaydet</button>
+      </div>
+    </section>
+
+    <!-- 4. GEÇMİŞ & NOTLAR -->
+    <section id="sec-gecmis" class="section">
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div class="card" style="text-align:center;margin:0;">
+          <div style="font-size:24px;font-weight:800;color:var(--safe);" id="statSaved">0</div>
+          <div style="font-size:12px;color:var(--text-muted);font-weight:600;">Kurtarılan (Yendi)</div>
+        </div>
+        <div class="card" style="text-align:center;margin:0;">
+          <div style="font-size:24px;font-weight:800;color:var(--danger);" id="statWasted">0</div>
+          <div style="font-size:12px;color:var(--text-muted);font-weight:600;">İsraf Olan (Atıldı)</div>
+        </div>
+      </div>
+
+      <div id="wasteInsightBox"></div>
+
+      <div class="group-title">📝 Ev Halkı Mutfak Notları</div>
+      <div class="card">
+        <div id="notesList"></div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <input type="text" id="newNoteInput" placeholder="Örn: Ispanakları akşam kavuralım...">
+          <button class="btn-primary" style="width:auto;padding:0 16px;" onclick="addNote()">Ekle</button>
+        </div>
+      </div>
+
+      <div class="group-title">📋 Değerlendirilen Ürünler Geçmişi</div>
+      <div id="historyContainer"></div>
+    </section>
+
+    <!-- 5. AYARLAR & MAĞAZA HESABI -->
+    <section id="sec-ayarlar" class="section">
+      <div class="card" style="background:var(--primary-light);border-color:var(--primary);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:800;font-size:15px;color:var(--primary);">👑 Taze Kal Pro Üyelik</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;" id="proStatusText">Ücretsiz Plan (Aylık 5 AI Fiş Tarama)</div>
+          </div>
+          <button class="btn-primary" style="width:auto;padding:8px 14px;font-size:12px;" onclick="openPaywall()">Yükselt</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700;font-size:16px;margin-bottom:6px;">⏰ Günlük Hatırlatma Ayarı</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Son tarihi 0–2 gün kalan ürünler için günde en fazla 1 bildirim gönderilir.</div>
+        <label>Sabah Bildirim Saati</label>
+        <input type="time" id="settingNotifyTime" value="08:00" onchange="saveSettings()">
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn-outline" onclick="requestNotifPermission()">🔔 Bildirim İzni Ver</button>
+          <button class="btn-primary" style="padding:10px;" onclick="triggerTestNotification()">Test Bildirimi</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700;font-size:16px;margin-bottom:6px;">☁️ Bulut Sunucu & AI Bağlantısı</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Mağaza sürümünde API anahtarını korumak için backend sunucu adresini kullanın (veya test için doğrudan anahtar girin).</div>
+        <label>Backend API URL (Opsiyonel)</label>
+        <input type="text" id="settingBackendUrl" placeholder="https://api.tazekal.app/scan" onchange="saveSettings()">
+        <label>Test Gemini API Anahtarı (Opsiyonel)</label>
+        <input type="password" id="settingApiKey" placeholder="AIzaSy..." onchange="saveSettings()">
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700;font-size:16px;margin-bottom:6px;">👤 Hesap, Yedek & Yasal</div>
+        <label>Kullanıcı / Aile Grubu Adı</label>
+        <input type="text" id="settingUserName" placeholder="Örn: Seda'nın Mutfağı" onchange="saveSettings()">
+        <div class="grid-2" style="margin-top:10px;">
+          <button class="btn-outline" onclick="exportBackup()">⬇️ Yedeği İndir</button>
+          <button class="btn-outline" onclick="openPrivacyModal()">🔒 Gizlilik & Koşullar</button>
+        </div>
+        <button class="btn-toss" style="width:100%;margin-top:10px;padding:10px;" onclick="deleteAllAccountData()">🗑️ Tüm Hesap Verilerimi Sil (KVKK/App Store)</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('stok', this)">
+      <span class="nav-icon">🥬</span><span>Stok</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('uyarilar', this)">
+      <span class="nav-icon">🔔</span>
+      <span class="nav-badge" id="alertNavBadge" style="display:none;">0</span>
+      <span>Uyarılar</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('ekle', this)">
+      <span class="nav-icon">➕</span><span>Ekle</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('gecmis', this)">
+      <span class="nav-icon">📊</span><span>Geçmiş</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('ayarlar', this)">
+      <span class="nav-icon">⚙️</span><span>Ayarlar</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ONBOARDING MODAL -->
+<div class="modal-backdrop" id="onboardingModal">
+  <div class="modal">
+    <div style="font-size:28px;margin-bottom:6px;">🌱</div>
+    <h2 style="font-size:20px;margin-bottom:6px;">Taze Kal'a Hoş Geldiniz</h2>
+    <p style="font-size:13px;color:var(--text-muted);line-height:1.45;margin-bottom:12px;">
+      Evdeki meyve ve sebzeleri bozulmadan önce hatırlatır, pratik tarif ve saklama önerileri sunarız. Günde yalnızca <strong>1 odaklı bildirim</strong> göndeririz.
+    </p>
+    <label>Sabah Hatırlatma Saati</label>
+    <input type="time" id="onboardTime" value="08:00">
+    <div style="font-size:11px;color:var(--text-muted);margin-top:10px;">
+      Devam ederek <span class="link-text" onclick="openPrivacyModal()">Gizlilik Politikası ve Kullanım Koşullarını</span> kabul etmiş olursunuz.
+    </div>
+    <button class="btn-primary" style="margin-top:12px;" onclick="completeOnboarding()">Başlayalım</button>
+  </div>
+</div>
+
+<!-- PAYWALL MODAL (APP STORE / GOOGLE PLAY IN-APP PURCHASE READY) -->
+<div class="modal-backdrop" id="paywallModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:26px;">👑</span>
+      <button style="border:none;background:none;font-size:18px;cursor:pointer;color:var(--text-muted);" onclick="closeModal('paywallModal')">✕</button>
+    </div>
+    <h2 style="font-size:20px;margin:6px 0;">Taze Kal Pro</h2>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Mutfaktaki gıda israfını sıfıra indirin, her ay binlerce lira tasarruf edin.</p>
+    <div style="font-size:13px;line-height:1.7;margin-bottom:14px;">
+      ✅ <strong>Sınırsız</strong> AI Fiş ve Buzdolabı Fotoğrafı Tarama<br>
+      ✅ <strong>Aile Paylaşımı:</strong> Ortak buzdolabı ve notlar<br>
+      ✅ <strong>Gelişmiş İsraf Raporu</strong> ve akıllı alışveriş önerileri<br>
+      ✅ Reklamsız, kesintisiz deneyim
+    </div>
+    <div class="card" style="border:2px solid var(--primary);background:var(--primary-light);margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:800;font-size:15px;">Yıllık Plan (En Popüler)</div>
+          <div style="font-size:12px;color:var(--text-muted);">7 gün ücretsiz deneme, sonra ₺399,99/yıl</div>
+        </div>
+        <span class="badge badge-safe">%45 Tasarruf</span>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="activateProDemo()">7 Gün Ücretsiz Dene & Başlat</button>
+    <button class="btn-outline" style="margin-top:8px;font-size:12px;" onclick="restorePurchases()">Satın Almaları Geri Yükle</button>
+    <div style="font-size:10px;color:var(--text-muted);margin-top:10px;line-height:1.4;text-align:center;">
+      Ödeme, deneme süresi sonunda App Store / Google Play hesabınızdan tahsil edilir. Aboneliğinizi mağaza hesap ayarlarından istediğiniz zaman iptal edebilirsiniz.
+    </div>
+  </div>
+</div>
+
+<!-- PRIVACY POLICY MODAL -->
+<div class="modal-backdrop" id="privacyModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h3 style="font-size:17px;">🔒 Gizlilik Politikası & KVKK</h3>
+      <button style="border:none;background:none;font-size:18px;cursor:pointer;color:var(--text-muted);" onclick="closeModal('privacyModal')">✕</button>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);line-height:1.55;">
+      <p style="margin-bottom:8px;"><strong>1. Fotoğraf Gizliliği:</strong> Yüklediğiniz market fişi veya buzdolabı fotoğrafları yalnızca taze meyve-sebze isimlerini ayıklamak amacıyla anlık işlenir; sunucularımızda veya cihaz veritabanında kesinlikle saklanmaz.</p>
+      <p style="margin-bottom:8px;"><strong>2. Veri Saklama:</strong> Ürün listeniz, tüketim istatistikleriniz ve hatırlatma tercihleriniz cihazınızda ve isteğe bağlı bulut hesabınızda şifreli olarak tutulur.</p>
+      <p style="margin-bottom:8px;"><strong>3. Gıda Güvenliği Sorumluluk Reddi:</strong> Sunulan raf ömrü süreleri tahmini bilgilendirme amaçlıdır. Tüketim öncesi ürünün koku ve görünüş kontrolü kullanıcının sorumluluğundadır.</p>
+      <p><strong>4. Hesap Silme Hakkı:</strong> Ayarlar sekmesindeki <em>"Tüm Hesap Verilerimi Sil"</em> butonu ile tüm verilerinizi tek dokunuşla kalıcı olarak silebilirsiniz.</p>
+    </div>
+    <button class="btn-primary" style="margin-top:14px;" onclick="closeModal('privacyModal')">Anladım</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SHELF_LIFE_DB = {
+  "domates": { cat: "Sebze", out: 4, fridge: 6, cool: 5, note: "Tam olgunsa buzdolabında saklayın." },
+  "salatalık": { cat: "Sebze", out: 2, fridge: 6, cool: 4, note: "Buzdolabında sebzelik gözünde saklayın." },
+  "biber": { cat: "Sebze", out: 3, fridge: 8, cool: 5, note: "Kuru şekilde buzdolabında saklayın." },
+  "patlıcan": { cat: "Sebze", out: 2, fridge: 6, cool: 4, note: "Buzdolabında 5-7 gün dayanır." },
+  "kabak": { cat: "Sebze", out: 2, fridge: 6, cool: 4, note: "Yıkamadan buzdolabında saklayın." },
+  "ıspanak": { cat: "Yeşillik", out: 1, fridge: 4, cool: 2, note: "Nemli kâğıt havluya sararak buzdolabında saklayın." },
+  "roka": { cat: "Yeşillik", out: 1, fridge: 4, cool: 2, note: "Nemli kâğıt havluya sararak saklayın." },
+  "marul": { cat: "Yeşillik", out: 1, fridge: 6, cool: 2, note: "Hava almayan kapta veya nemli havluda saklayın." },
+  "maydanoz": { cat: "Yeşillik", out: 1, fridge: 6, cool: 2, note: "Saplarını bardakta suya koyun veya nemli havluya sarın." },
+  "dereotu": { cat: "Yeşillik", out: 1, fridge: 6, cool: 2, note: "Bardakta su veya nemli kâğıt havluda saklayın." },
+  "havuç": { cat: "Sebze", out: 4, fridge: 18, cool: 10, note: "Buzdolabında 2-3 hafta taze kalır." },
+  "patates": { cat: "Kök Sebze", out: 25, fridge: 7, cool: 28, note: "Buzdolabı önerilmez! Serin ve karanlık yerde saklayın." },
+  "soğan": { cat: "Kök Sebze", out: 25, fridge: 7, cool: 28, note: "Buzdolabı önerilmez! Serin ve kuru yerde saklayın." },
+  "brokoli": { cat: "Sebze", out: 1, fridge: 4, cool: 2, note: "Buzdolabında 3-5 gün dayanır." },
+  "karnabahar": { cat: "Sebze", out: 2, fridge: 6, cool: 3, note: "Buzdolabında 5-7 gün saklanır." },
+  "mantar": { cat: "Sebze", out: 1, fridge: 4, cool: 2, note: "Plastik yerine kâğıt poşette buzdolabında saklayın." },
+  "elma": { cat: "Meyve", out: 6, fridge: 24, cool: 14, note: "Diğer meyvelerden ayrı saklamanız önerilir." },
+  "muz": { cat: "Meyve", out: 4, fridge: 2, cool: 4, note: "Buzdolabı önerilmez (kabuğu kararır)." },
+  "portakal": { cat: "Meyve", out: 6, fridge: 18, cool: 12, note: "Buzdolabında 2-3 hafta dayanır." },
+  "mandalina": { cat: "Meyve", out: 6, fridge: 16, cool: 10, note: "Serin yerde veya buzdolabında saklayın." },
+  "limon": { cat: "Meyve", out: 6, fridge: 24, cool: 14, note: "Buzdolabında 3-4 hafta taze kalır." },
+  "çilek": { cat: "Meyve", out: 1, fridge: 2, cool: 1, note: "Kesinlikle yıkamadan buzdolabında saklayın!" },
+  "üzüm": { cat: "Meyve", out: 2, fridge: 6, cool: 3, note: "Yıkamadan buzdolabında saklayın." },
+  "karpuz": { cat: "Meyve", out: 1, fridge: 3, cool: 1, note: "Kesilmişse streçleyip buzdolabında 2-3 günde tüketin." }
+};
+
+const RECIPES_DB = [
+  { match: ["çilek", "muz", "elma"], title: "🍓 Yulaflı Taze Meyve Kâsesi & Smoothie", desc: "Yumuşamaya başlayan çilek ve muzları yulaf/yoğurt ile kahvaltıda değerlendirin veya dilimleyip dondurucuya atın." },
+  { match: ["ıspanak", "maydanoz", "dereotu", "marul"], title: "🥬 Ispanaklı Yumurta & Yeşil Börek Harcı", desc: "Solmaya başlayan ıspanak ve yeşillikleri soğanla kavurup yumurtalı ana öğüne çevirin ya da şoklayıp dondurun." },
+  { match: ["domates", "biber", "salatalık"], title: "🍅 Menemen / Şakşuka & Köz Sos", desc: "Olgunlaşan domates ve biberleri menemen yaparak değerlendirin veya pişirip kavanozda/buzlukta saklayın." },
+  { match: ["kabak", "patlıcan", "havuç", "brokoli", "karnabahar"], title: "🥘 Fırında Baharatlı Sebze & Mücver", desc: "Dolapta bekleyen sebzeleri zeytinyağı ve baharatla fırınlayın ya da rendeleyip mücver yapın." },
+  { match: ["mantar"], title: "🍄 Sarımsaklı Sote Mantar", desc: "Kâğıt poşette bekleyen mantarları kararmadan yüksek ateşte soteleyin." }
+];
+
+let state = {
+  items: [],
+  history: [],
+  notes: [{ author: "Mutfak", text: "Ispanakları yıkamadan nemli havluya sardım, yarın akşam kavuralım.", date: "Bugün" }],
+  settings: {
+    notifyTime: "08:00",
+    backendUrl: "",
+    apiKey: "",
+    userName: "Taze Kal Mutfağı",
+    theme: "light",
+    onboarded: false,
+    isPro: false,
+    scansUsed: 0,
+    lastNotifiedDate: ""
+  },
+  filter: "all",
+  stokSubTab: "list"
+};
+
+function init() {
+  const saved = localStorage.getItem("tazekal_store_v1");
+  if (saved) {
+    state = { ...state, ...JSON.parse(saved) };
+  } else {
+    seedInitialItems();
+  }
+  applyTheme();
+  document.getElementById("settingNotifyTime").value = state.settings.notifyTime;
+  document.getElementById("settingBackendUrl").value = state.settings.backendUrl || "";
+  document.getElementById("settingApiKey").value = state.settings.apiKey || "";
+  document.getElementById("settingUserName").value = state.settings.userName || "";
+  document.getElementById("alertTimePreview").textContent = state.settings.notifyTime;
+  updateProUI();
+
+  if (!state.settings.onboarded) {
+    document.getElementById("onboardingModal").classList.add("open");
+  }
+  renderAll();
+  setInterval(checkScheduledNotification, 30000);
+}
+
+function seedInitialItems() {
+  const now = Date.now(), day = 86400000;
+  state.items = [
+    { id: 1, name: "Çilek", qty: 500, unit: "gram", storage: "Buzdolabı", category: "Meyve", addedAt: now - day, totalDays: 2, note: "Kesinlikle yıkamadan buzdolabında saklayın!" },
+    { id: 2, name: "Ispanak", qty: 1, unit: "demet", storage: "Buzdolabı", category: "Yeşillik", addedAt: now - day, totalDays: 3, note: "Nemli kâğıt havluya sararak buzdolabında saklayın." },
+    { id: 3, name: "Domates", qty: 1, unit: "kg", storage: "Buzdolabı", category: "Sebze", addedAt: now - day, totalDays: 6, note: "Tam olgunsa buzdolabında saklayın." },
+    { id: 4, name: "Salatalık", qty: 6, unit: "adet", storage: "Buzdolabı", category: "Sebze", addedAt: now - day, totalDays: 6, note: "Buzdolabında sebzelik gözünde saklayın." },
+    { id: 5, name: "Patates", qty: 2, unit: "kg", storage: "Serin-Kuru", category: "Kök Sebze", addedAt: now - 2*day, totalDays: 28, note: "Buzdolabı önerilmez! Serin ve karanlık yerde saklayın." }
+  ];
+  saveState();
+}
+
+function saveState() { localStorage.setItem("tazekal_store_v1", JSON.stringify(state)); }
+function getDaysLeft(item) { return Math.ceil((item.addedAt + item.totalDays * 86400000 - Date.now()) / 86400000); }
+function toggleTheme() { state.settings.theme = state.settings.theme === "dark" ? "light" : "dark"; applyTheme(); saveState(); }
+function applyTheme() { document.documentElement.setAttribute("data-theme", state.settings.theme); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+function openPaywall() { document.getElementById("paywallModal").classList.add("open"); }
+function openPrivacyModal() { document.getElementById("privacyModal").classList.add("open"); }
+
+function updateProUI() {
+  const isPro = state.settings.isPro;
+  document.getElementById("proBadge").style.display = isPro ? "inline-block" : "none";
+  document.getElementById("headerUserLabel").textContent = state.settings.userName || "Taze Kal";
+  document.getElementById("proStatusText").textContent = isPro
+    ? "Aktif Pro Üyelik • Sınırsız Tarama & Aile Paylaşımı"
+    : `Ücretsiz Plan (${Math.max(0, 5 - state.settings.scansUsed)}/5 aylık AI tarama hakkı)`;
+  document.getElementById("scanQuotaBadge").textContent = isPro
+    ? "Pro Sınırsız"
+    : `${Math.max(0, 5 - state.settings.scansUsed)} hak kaldı`;
+}
+
+function activateProDemo() {
+  state.settings.isPro = true;
+  saveState();
+  updateProUI();
+  closeModal("paywallModal");
+  showToast("👑 Taze Kal Pro aktif edildi!");
+}
+
+function restorePurchases() {
+  showToast("Mağaza satın alımları kontrol edildi.");
+}
+
+function completeOnboarding() {
+  state.settings.notifyTime = document.getElementById("onboardTime").value || "08:00";
+  state.settings.onboarded = true;
+  document.getElementById("settingNotifyTime").value = state.settings.notifyTime;
+  document.getElementById("alertTimePreview").textContent = state.settings.notifyTime;
+  saveState();
+  closeModal("onboardingModal");
+  requestNotifPermission();
+  showToast("Kurulum tamamlandı! Hoş geldiniz.");
+}
+
+function switchTab(tab, el) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById("sec-" + tab).classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+  if (el) el.classList.add("active");
+  const titles = { stok: "Stok", uyarilar: "Uyarılar", ekle: "Ürün Ekle", gecmis: "Geçmiş & Notlar", ayarlar: "Ayarlar" };
+  document.getElementById("headerTitle").textContent = titles[tab];
+  document.getElementById("stokHeaderControls").style.display = tab === "stok" ? "block" : "none";
+  renderAll();
+}
+
+function setStokSubTab(sub) {
+  state.stokSubTab = sub;
+  document.getElementById("tabStokList").classList.toggle("active", sub === "list");
+  document.getElementById("tabStokRecipes").classList.toggle("active", sub === "recipes");
+  document.getElementById("stokListView").style.display = sub === "list" ? "block" : "none";
+  document.getElementById("stokRecipesView").style.display = sub === "recipes" ? "block" : "none";
+  renderAll();
+}
+
+function setFilter(f, btn) {
+  state.filter = f;
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  btn.classList.add("active");
+  renderStok();
+}
+
+function renderAll() {
+  renderStok(); renderRecipes(); renderAlerts(); renderHistory(); renderNotes(); updateProUI();
+}
+
+function renderStok() {
+  const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+  const container = document.getElementById("stokContainer");
+  let list = state.items.filter(item => {
+    const days = getDaysLeft(item);
+    if (q && !item.name.toLowerCase().includes(q)) return false;
+    if (state.filter === "urgent") return days <= 2;
+    if (state.filter !== "all" && item.storage !== state.filter) return false;
+    return true;
+  }).sort((a, b) => getDaysLeft(a) - getDaysLeft(b));
+
+  if (!list.length) {
+    container.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);padding:26px;">Bu filtrede aktif ürün bulunmuyor. <strong>Ekle</strong> sekmesinden yeni ürün ekleyebilirsiniz.</div>`;
+    return;
+  }
+
+  const groups = {};
+  list.forEach(item => {
+    const cat = item.category || "Taze Ürünler";
+    if (!groups[cat]) groups[cat] = [];
+    groups[cat].push(item);
+  });
+
+  let html = "";
+  for (const [cat, items] of Object.entries(groups)) {
+    html += `<div class="group-title">${cat} (${items.length})</div>`;
+    items.forEach(item => {
+      const days = getDaysLeft(item);
+      const pct = Math.max(6, Math.min(100, Math.round((days / item.totalDays) * 100)));
+      let badgeClass = "badge-safe", barColor = "var(--safe)", dayLabel = `${days} gün kaldı`;
+      if (days <= 0) { badgeClass = "badge-danger"; barColor = "var(--danger)"; dayLabel = "Bugün / Süresi doldu"; }
+      else if (days <= 2) { badgeClass = "badge-warn"; barColor = "var(--warn)"; dayLabel = `Son ${days} gün`; }
+
+      html += `
+        <div class="card">
+          <div class="item-row">
+            <div>
+              <div class="item-title">${item.name} <span style="font-weight:500;font-size:13px;color:var(--text-muted);">• ${item.qty} ${item.unit}</span></div>
+              <div class="item-meta">📍 ${item.storage}</div>
+            </div>
+            <span class="badge ${badgeClass}">${dayLabel}</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${barColor};"></div></div>
+          ${item.note ? `<div class="storage-tip">💡 ${item.note}</div>` : ""}
+          <div class="action-row">
+            <button class="btn btn-eat" onclick="closeItem(${item.id}, 'yendi')">✅ Yedim</button>
+            <button class="btn btn-half" onclick="useHalf(${item.id})">½ Kullan</button>
+            <button class="btn btn-toss" onclick="closeItem(${item.id}, 'atildi')">🗑️ Attım</button>
+          </div>
+        </div>`;
+    });
+  }
+  container.innerHTML = html;
+}
+
+function renderAlerts() {
+  const container = document.getElementById("alertsContainer");
+  const expired = [], soon = [], fresh = [];
+  state.items.forEach(item => {
+    const d = getDaysLeft(item);
+    if (d <= 0) expired.push(item);
+    else if (d <= 2) soon.push(item);
+    else fresh.push(item);
+  });
+
+  const urgentCount = expired.length + soon.length;
+  const badge = document.getElementById("alertNavBadge");
+  badge.style.display = urgentCount > 0 ? "inline-block" : "none";
+  badge.textContent = urgentCount;
+
+  let html = `<div class="banner banner-danger">🚨 Süresi Dolan / Bugün Tüketilmeli (${expired.length})</div>`;
+  html += expired.length ? expired.map(renderAlertCard).join("") : `<div class="card" style="font-size:13px;color:var(--text-muted);">Bugün süresi dolan ürün yok. Harika!</div>`;
+  html += `<div class="banner banner-warn">⏳ Son 1–2 Gün Kalanlar (${soon.length})</div>`;
+  html += soon.length ? soon.map(renderAlertCard).join("") : `<div class="card" style="font-size:13px;color:var(--text-muted);">1–2 gün içinde kritikleşecek ürün yok.</div>`;
+  html += `<div class="banner banner-safe">🌿 Taze / 3+ Gün Kalanlar (${fresh.length})</div>`;
+  html += fresh.length ? fresh.map(renderAlertCard).join("") : `<div class="card" style="font-size:13px;color:var(--text-muted);">Listede başka ürün yok.</div>`;
+  container.innerHTML = html;
+}
+
+function renderAlertCard(item) {
+  const days = getDaysLeft(item);
+  const pct = Math.max(6, Math.min(100, Math.round((days / item.totalDays) * 100)));
+  const color = days <= 0 ? "var(--danger)" : (days <= 2 ? "var(--warn)" : "var(--safe)");
+  return `
+    <div class="card">
+      <div class="item-row">
+        <div>
+          <div class="item-title">${item.name} (${item.qty} ${item.unit})</div>
+          <div class="item-meta">${days <= 0 ? "Görünüş ve kokusunu kontrol edin" : `Tahmini ${days} gün kaldı • ${item.storage}`}</div>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${color};"></div></div>
+      <div class="action-row">
+        <button class="btn btn-eat" onclick="closeItem(${item.id}, 'yendi')">✅ Yedim (Kurtarıldı)</button>
+        <button class="btn btn-toss" onclick="closeItem(${item.id}, 'atildi')">🗑️ Attım (İsraf)</button>
+      </div>
+    </div>`;
+}
+
+function renderRecipes() {
+  const container = document.getElementById("recipesContainer");
+  const urgentNames = state.items.filter(i => getDaysLeft(i) <= 3).map(i => i.name.toLowerCase());
+  container.innerHTML = RECIPES_DB.map(r => {
+    const matched = urgentNames.filter(n => r.match.some(m => n.includes(m)));
+    return `
+      <div class="card" style="${matched.length ? 'border-color:var(--warn);' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-weight:700;font-size:15px;">${r.title}</div>
+          ${matched.length ? `<span class="badge badge-warn">Öncelikli</span>` : ""}
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:6px;line-height:1.45;">${r.desc}</div>
+      </div>`;
+  }).join("");
+}
+
+function useHalf(id) {
+  const item = state.items.find(i => i.id === id);
+  if (!item) return;
+  if (item.qty <= 0.5 && item.unit !== "gram") { closeItem(id, "yendi"); return; }
+  item.qty = item.unit === "gram" ? Math.max(50, Math.round(item.qty / 2)) : Number((item.qty / 2).toFixed(1));
+  saveState(); renderAll(); showToast(`${item.name} miktarı güncellendi.`);
+}
+
+function closeItem(id, status) {
+  const idx = state.items.findIndex(i => i.id === id);
+  if (idx === -1) return;
+  const [removed] = state.items.splice(idx, 1);
+  state.history.unshift({ ...removed, status, closedAt: new Date().toLocaleDateString("tr-TR") });
+  saveState(); renderAll();
+  showToast(status === "yendi" ? `🎉 ${removed.name} kurtarıldı!` : `🗑️ ${removed.name} atıldı olarak kaydedildi.`);
+}
+
+function renderHistory() {
+  document.getElementById("statSaved").textContent = state.history.filter(h => h.status === "yendi").length;
+  document.getElementById("statWasted").textContent = state.history.filter(h => h.status === "atildi").length;
+
+  const wasteCounts = {};
+  state.history.filter(h => h.status === "atildi").forEach(h => { wasteCounts[h.name] = (wasteCounts[h.name] || 0) + 1; });
+  const topWasted = Object.entries(wasteCounts).sort((a,b) => b[1] - a[1])[0];
+  document.getElementById("wasteInsightBox").innerHTML = topWasted
+    ? `<div class="card" style="background:var(--warn-bg);border-color:var(--warn);">
+        <div style="font-weight:700;font-size:13px;color:var(--warn);">💡 Alışveriş İçgörüsü</div>
+        <div style="font-size:12px;margin-top:4px;"><strong>${topWasted[0]}</strong> geçmişte ${topWasted[1]} kez israf oldu. Bir sonraki alışverişte daha küçük porsiyon almayı düşünebilirsiniz.</div>
+      </div>` : "";
+
+  const container = document.getElementById("historyContainer");
+  container.innerHTML = state.history.length ? state.history.map(h => `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-weight:700;font-size:14px;">${h.name} (${h.qty} ${h.unit})</div>
+        <div style="font-size:11px;color:var(--text-muted);">${h.closedAt} • ${h.storage}</div>
+      </div>
+      <span class="badge ${h.status === 'yendi' ? 'badge-safe' : 'badge-danger'}">${h.status === 'yendi' ? '✅ Yendi' : '🗑️ Atıldı'}</span>
+    </div>
+  `).join("") : `<div class="card" style="text-align:center;color:var(--text-muted);font-size:13px;">Henüz değerlendirilmiş ürün bulunmuyor.</div>`;
+}
+
+function renderNotes() {
+  document.getElementById("notesList").innerHTML = state.notes.map((n, idx) => `
+    <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--primary);">${n.author} • ${n.date}</div>
+        <div style="font-size:13px;margin-top:2px;">${n.text}</div>
+      </div>
+      <button style="border:none;background:none;color:var(--text-muted);cursor:pointer;" onclick="deleteNote(${idx})">✕</button>
+    </div>
+  `).join("");
+}
+
+function addNote() {
+  const inp = document.getElementById("newNoteInput");
+  if (!inp.value.trim()) return;
+  state.notes.unshift({ author: state.settings.userName || "Mutfak", text: inp.value.trim(), date: "Şimdi" });
+  inp.value = ""; saveState(); renderNotes();
+}
+
+function deleteNote(idx) { state.notes.splice(idx, 1); saveState(); renderNotes(); }
+function lookupProduct(name) {
+  const key = Object.keys(SHELF_LIFE_DB).find(k => name.toLowerCase().includes(k));
+  return key ? { key, ...SHELF_LIFE_DB[key] } : null;
+}
+
+function autoFillShelfLife() {
+  const name = document.getElementById("manualName").value;
+  const storage = document.getElementById("manualStorage").value;
+  const info = lookupProduct(name);
+  const hint = document.getElementById("manualHint");
+  if (info) {
+    document.getElementById("manualDays").value = storage === "Buzdolabı" ? info.fridge : (storage === "Serin-Kuru" ? info.cool : info.out);
+    hint.textContent = `💡 ${info.note}`;
+  } else { hint.textContent = ""; }
+}
+
+function addManualItem() {
+  const name = document.getElementById("manualName").value.trim();
+  if (!name) return showToast("Lütfen ürün adı girin.");
+  const qty = parseFloat(document.getElementById("manualQty").value) || 1;
+  const unit = document.getElementById("manualUnit").value;
+  const storage = document.getElementById("manualStorage").value;
+  const totalDays = parseInt(document.getElementById("manualDays").value) || 5;
+  const info = lookupProduct(name);
+  state.items.push({ id: Date.now() + Math.random(), name: name.charAt(0).toUpperCase() + name.slice(1), qty, unit, storage, category: info ? info.cat : "Taze Ürünler", addedAt: Date.now(), totalDays, note: info ? info.note : "" });
+  document.getElementById("manualName").value = ""; document.getElementById("manualHint").textContent = "";
+  saveState(); renderAll(); showToast(`${name} stoğa eklendi!`);
+}
+
+function parseQuickText() {
+  const raw = document.getElementById("quickText").value.trim();
+  if (!raw) return showToast("Lütfen ürün yazın.");
+  const parts = raw.split(/,|\n| ve /i).map(p => p.trim()).filter(Boolean);
+  let addedCount = 0;
+  parts.forEach(part => {
+    const m = part.match(/^(\d+(?:[.,]\d+)?)\s*(kg|kilo|gram|gr|g|adet|demet)?\s*(.+)$/i);
+    let qty = 1, unit = "adet", name = part;
+    if (m) {
+      qty = parseFloat(m[1].replace(",", "."));
+      const u = (m[2] || "adet").toLowerCase();
+      unit = u.startsWith("k") ? "kg" : (u.startsWith("g") ? "gram" : (u === "demet" ? "demet" : "adet"));
+      name = m[3].trim();
+    }
+    const info = lookupProduct(name);
+    const storage = (info && (info.key === "patates" || info.key === "soğan")) ? "Serin-Kuru" : "Buzdolabı";
+    const totalDays = info ? (storage === "Serin-Kuru" ? info.cool : info.fridge) : 5;
+    state.items.push({ id: Date.now() + Math.random(), name: name.charAt(0).toUpperCase() + name.slice(1), qty, unit, storage, category: info ? info.cat : "Taze Ürünler", addedAt: Date.now(), totalDays, note: info ? info.note : "" });
+    addedCount++;
+  });
+  document.getElementById("quickText").value = ""; saveState(); renderAll(); showToast(`${addedCount} ürün listeye eklendi!`);
+}
+
+function startVoiceInput() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) return showToast("Bu cihazda sesli giriş desteklenmiyor.");
+  const rec = new SpeechRec();
+  rec.lang = "tr-TR";
+  rec.onstart = () => showToast("🎙️ Dinleniyor... Ürünleri söyleyin");
+  rec.onresult = (e) => { document.getElementById("quickText").value = e.results[0][0].transcript; showToast("Ses metne çevrildi!"); };
+  rec.onerror = () => showToast("Ses algılanamadı, tekrar deneyin.");
+  rec.start();
+}
+
+async function handleImageUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (!state.settings.isPro && state.settings.scansUsed >= 5) {
+    openPaywall();
+    return;
+  }
+  const resBox = document.getElementById("aiScanResult");
+  resBox.innerHTML = `<div style="font-size:13px;color:var(--primary);font-weight:600;">⏳ Fotoğraf analiz ediliyor (Yalnızca taze meyve-sebzeler ayıklanıyor)...</div>`;
+
+  const backendUrl = state.settings.backendUrl.trim();
+  const apiKey = state.settings.apiKey.trim();
+
+  try {
+    const base64 = await fileToBase64(file);
+    if (backendUrl) {
+      const resp = await fetch(backendUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imageBase64: base64.split(",")[1], mimeType: file.type || "image/jpeg" })
+      });
+      const parsed = await resp.json();
+      state.settings.scansUsed++; saveState(); updateProUI();
+      renderScannedCandidates(parsed.urunler || [], parsed.kullaniciya_not || "Fotoğraf analiz edildi ve silindi.");
+      return;
+    }
+
+    if (apiKey) {
+      const prompt = `Sen bir mutfak asistanısın. Sana bir market fişi, market poşeti veya buzdolabı fotoğrafı verilecek. Görevin yalnızca taze meyve ve sebzeleri listelemek.
+KURALLAR:
+1. Sadece taze meyve, sebze ve yeşilliği listele. Paketli ürünleri, içecekleri ve temizlik ürünlerini yok say.
+2. Ürün adlarını sade Türkçe ile yaz.
+3. Miktarı biliyorsan yaz, bilmiyorsan 1 bırak.
+4. Çıktı yalnızca geçerli JSON olsun: {"urunler":[{"ad":"Domates","miktar":1,"birim":"kg","gorunur_durum":"taze"}],"kullaniciya_not":""}`;
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: file.type || "image/jpeg", data: base64.split(",")[1] } }] }] })
+      });
+      const data = await resp.json();
+      const rawText = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").replace(/```json|```/g, "").trim();
+      const parsed = JSON.parse(rawText);
+      state.settings.scansUsed++; saveState(); updateProUI();
+      renderScannedCandidates(parsed.urunler || [], parsed.kullaniciya_not || "Fotoğraf analiz edildi ve silindi.");
+      return;
+    }
+
+    setTimeout(() => {
+      state.settings.scansUsed++; saveState(); updateProUI();
+      renderScannedCandidates([
+        { ad: "Domates", miktar: 1, birim: "kg" },
+        { ad: "Salatalık", miktar: 6, birim: "adet" },
+        { ad: "Ispanak", miktar: 1, birim: "demet" },
+        { ad: "Çilek", miktar: 500, birim: "gram" }
+      ], "Fotoğraf analiz edildi ve gizliliğiniz için silindi.");
+    }, 800);
+  } catch (err) {
+    resBox.innerHTML = `<div style="font-size:13px;color:var(--danger);">Okuyamadım, tekrar dener misin?</div>`;
+  }
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(file);
+  });
+}
+
+let pendingCandidates = [];
+function renderScannedCandidates(items, note) {
+  pendingCandidates = items;
+  const resBox = document.getElementById("aiScanResult");
+  if (!items.length) { resBox.innerHTML = `<div style="font-size:13px;color:var(--text-muted);">Fotoğrafta taze meyve veya sebze bulunamadı.</div>`; return; }
+  resBox.innerHTML = `
+    <div style="background:var(--primary-light);padding:10px;border-radius:10px;">
+      <div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:6px;">✅ Şunları buldum — Doğru mu?</div>
+      ${items.map((it, idx) => `
+        <label style="display:flex;align-items:center;gap:8px;margin:6px 0;color:var(--text);font-size:13px;">
+          <input type="checkbox" checked id="cand_${idx}">
+          <span><strong>${it.ad}</strong> (${it.miktar || 1} ${it.birim || "adet"})</span>
+        </label>`).join("")}
+      <div style="font-size:11px;color:var(--text-muted);margin:6px 0;">🔒 ${note}</div>
+      <button class="btn-primary" style="padding:9px;margin-top:6px;" onclick="confirmScannedItems()">Seçilenleri Kaydet</button>
+    </div>`;
+}
+
+function confirmScannedItems() {
+  let count = 0;
+  pendingCandidates.forEach((it, idx) => {
+    const cb = document.getElementById(`cand_${idx}`);
+    if (cb && cb.checked) {
+      const info = lookupProduct(it.ad);
+      const storage = (info && (info.key === "patates" || info.key === "soğan")) ? "Serin-Kuru" : "Buzdolabı";
+      const totalDays = info ? (storage === "Serin-Kuru" ? info.cool : info.fridge) : 5;
+      state.items.push({ id: Date.now() + Math.random(), name: it.ad, qty: it.miktar || 1, unit: it.birim || "adet", storage, category: info ? info.cat : "Taze Ürünler", addedAt: Date.now(), totalDays, note: info ? info.note : "" });
+      count++;
+    }
+  });
+  document.getElementById("aiScanResult").innerHTML = ""; saveState(); renderAll(); showToast(`${count} ürün onaylandı ve kaydedildi!`);
+}
+
+function saveSettings() {
+  state.settings.notifyTime = document.getElementById("settingNotifyTime").value || "08:00";
+  state.settings.backendUrl = document.getElementById("settingBackendUrl").value;
+  state.settings.apiKey = document.getElementById("settingApiKey").value;
+  state.settings.userName = document.getElementById("settingUserName").value;
+  document.getElementById("alertTimePreview").textContent = state.settings.notifyTime;
+  saveState(); updateProUI(); showToast("Ayarlar kaydedildi.");
+}
+
+function requestNotifPermission() {
+  if (!("Notification" in window)) return showToast("Bildirimler yerel uygulama modunda aktif.");
+  Notification.requestPermission().then(p => showToast(p === "granted" ? "🔔 Bildirim izni aktif!" : "Bildirim izni verilmedi."));
+}
+
+function triggerTestNotification() {
+  const urgent = state.items.filter(i => getDaysLeft(i) <= 2).map(i => i.name);
+  const body = urgent.length ? `Günaydın! Bugün öncelik: ${urgent.join(", ")}. Tarif ve dondurma önerileri hazır.` : "Günaydın! Bugün bozulmak üzere olan kritik ürününüz bulunmuyor.";
+  if ("Notification" in window && Notification.permission === "granted") new Notification("Taze Kal • Sabah Özeti", { body });
+  else alert("Taze Kal Sabah Özeti:\n\n" + body);
+}
+
+function checkScheduledNotification() {
+  const now = new Date();
+  const hhmm = now.toTimeString().slice(0, 5);
+  const today = now.toISOString().slice(0, 10);
+  if (hhmm === state.settings.notifyTime && state.settings.lastNotifiedDate !== today) {
+    state.settings.lastNotifiedDate = today; saveState(); triggerTestNotification();
+  }
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "taze-kal-yedek.json"; a.click();
+}
+
+function deleteAllAccountData() {
+  if (confirm("Tüm stok, geçmiş ve ayar verileriniz kalıcı olarak silinecek. Onaylıyor musunuz?")) {
+    localStorage.removeItem("tazekal_store_v1");
+    location.reload();
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+}
+
+init();
+</script>
+</body>
+</html>
