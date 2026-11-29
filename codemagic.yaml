@@ -1,0 +1,17 @@
+workflows:
+  taze-kal-android:
+    name: Taze Kal Android Yayın Hattı
+    max_build_duration: 60
+    environment:
+      node: 20
+    scripts:
+      - name: Paketleri Kur ve Senkronize Et
+        script: |
+          npm install
+          npx cap add android || true
+          npx cap sync android
+      - name: Android AAB Üret
+        script: |
+          cd android && ./gradlew bundleRelease
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
